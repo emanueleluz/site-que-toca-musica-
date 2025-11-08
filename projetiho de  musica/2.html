@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🎶 Music Player</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #181818;
+      color: #fff;
+      margin: 0;
+      padding: 0;
+      text-align: center;
+    }
+    h1 {
+      background: #282828;
+      padding: 15px;
+      margin: 0 0 20px;
+    }
+    input {
+      width: 80%;
+      max-width: 400px;
+      padding: 10px;
+      border: none;
+      border-radius: 5px;
+      margin-bottom: 20px;
+    }
+    #playlistContainer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 20px;
+      padding: 10px;
+    }
+    .card {
+      background: #202020;
+      border-radius: 10px;
+      width: 200px;
+      padding: 15px;
+      text-align: center;
+      transition: transform 0.2s;
+    }
+    .card:hover {
+      transform: scale(1.05);
+    }
+    .card img {
+      width: 100%;
+      border-radius: 10px;
+    }
+    .card p {
+      cursor: pointer;
+      color: #1db954;
+      margin: 5px 0;
+    }
+    .card p:hover {
+      text-decoration: underline;
+    }
+    audio {
+      width: 90%;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>🎧 Minhas Playlists</h1>
+  <input id="searchInput" type="text" placeholder="Buscar música...">
+
+  <div id="playlistContainer"></div>
+
+  <audio id="audioPlayer" controls></audio>
+
+  <script>
+    const container = document.getElementById("playlistContainer");
+    const audioPlayer = document.getElementById("audioPlayer");
+    const searchInput = document.getElementById("searchInput");
+
+    // ---------- BANCO DE DADOS (LOCALSTORAGE) ----------
+    function getPlaylists() {
+      const saved = localStorage.getItem("playlists");
+      if (saved) return JSON.parse(saved);
+      // Dados padrão
+      const defaultPlaylists = [
+        {
+          name: "Indie Mix",
+          image: "https://source.unsplash.com/200x200/?indie,concert",
+          songs: [
+            { title: "Indie Track 1", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" },
+            { title: "Indie Track 2", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3" }
+          ]
+        },
+        {
+          name: "Hip Hop Mix",
+          image: "https://source.unsplash.com/200x200/?hiphop,music",
+          songs: [
+            { title: "Hip Hop Track 1", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3" },
+            { title: "Hip Hop Track 2", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-4.mp3" }
+          ]
+        },
+        {
+          name: "Soft Rock",
+          image: "https://source.unsplash.com/200x200/?rock,band",
+          songs: [
+            { title: "Soft Rock Track 1", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-5.mp3" },
+            { title: "Soft Rock Track 2", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-6.mp3" }
+          ]
+        }
+      ];
+      localStorage.setItem("playlists", JSON.stringify(defaultPlaylists));
+      return defaultPlaylists;
+    }
+
+    function savePlaylists(playlists) {
+      localStorage.setItem("playlists", JSON.stringify(playlists));
+    }
+
+    let playlists = getPlaylists();
+
+    // ---------- RENDERIZAÇÃO ----------
+    function renderPlaylists(playlistsToRender) {
+      container.innerHTML = "";
+      playlistsToRender.forEach((playlist, pIndex) => {
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = `
+          <img src="${playlist.image}" alt="${playlist.name}">
+          <h3>${playlist.name}</h3>
+          ${playlist.songs.map((s, sIndex) => 
+            `<p onclick="playSong(${pIndex}, ${sIndex})">${s.title}</p>`
+          ).join('')}
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    // ---------- FUNÇÃO DE TOCAR MÚSICA ----------
+    window.playSong = function(playlistIndex, songIndex) {
+      const song = playlists[playlistIndex].songs[songIndex];
+      audioPlayer.src = song.url;
+      audioPlayer.play();
+    }
+
+    // ---------- BUSCA ----------
+    searchInput.addEventListener("input", () => {
+      const query = searchInput.value.toLowerCase();
+      const filtered = playlists.map(p => ({
+        ...p,
+        songs: p.songs.filter(s => s.title.toLowerCase().includes(query))
+      })).filter(p => p.songs.length > 0);
+      renderPlaylists(filtered);
+    });
+
+    // ---------- INICIALIZA ----------
+    renderPlaylists(playlists);
+  </script>
+
+</body>
+</html>

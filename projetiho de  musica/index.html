@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🎶 Music Search Player</title>
+  <style>
+    body {
+      font-family: 'Arial', sans-serif;
+      background: #111;
+      color: #fff;
+      text-align: center;
+      padding: 20px;
+    }
+
+    input {
+      width: 80%;
+      max-width: 400px;
+      padding: 10px;
+      border-radius: 5px;
+      border: none;
+      outline: none;
+      margin-bottom: 20px;
+    }
+
+    button {
+      background: #1db954;
+      color: white;
+      border: none;
+      padding: 10px 15px;
+      border-radius: 5px;
+      cursor: pointer;
+      margin-left: 5px;
+    }
+
+    button:hover {
+      background: #18a34a;
+    }
+
+    .song-card {
+      background: #222;
+      border-radius: 10px;
+      padding: 15px;
+      margin: 10px auto;
+      width: 250px;
+      text-align: center;
+      transition: transform 0.2s;
+    }
+
+    .song-card:hover {
+      transform: scale(1.05);
+    }
+
+    .song-card img {
+      width: 100%;
+      border-radius: 10px;
+    }
+
+    audio {
+      margin-top: 20px;
+      width: 90%;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>🎧 Music Search Player</h1>
+  <input id="searchInput" type="text" placeholder="Digite o nome da música...">
+  <button id="searchBtn">Buscar</button>
+
+  <div id="results"></div>
+
+  <audio id="audioPlayer" controls></audio>
+
+  <script>
+    const searchInput = document.getElementById("searchInput");
+    const searchBtn = document.getElementById("searchBtn");
+    const resultsDiv = document.getElementById("results");
+    const audioPlayer = document.getElementById("audioPlayer");
+
+    async function searchMusic() {
+      const query = searchInput.value.trim();
+      if (!query) return alert("Digite o nome de uma música!");
+
+      resultsDiv.innerHTML = "<p>🔍 Buscando...</p>";
+
+      try {
+        const res = await fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(query)}&entity=song&limit=10`);
+        const data = await res.json();
+
+        if (!data.results.length) {
+          resultsDiv.innerHTML = "<p>Nenhuma música encontrada 😕</p>";
+          return;
+        }
+
+        resultsDiv.innerHTML = "";
+        data.results.forEach((song, index) => {
+          const card = document.createElement("div");
+          card.className = "song-card";
+          card.innerHTML = `
+            <img src="${song.artworkUrl100}" alt="${song.trackName}">
+            <h3>${song.trackName}</h3>
+            <p>${song.artistName}</p>
+            <button onclick="playPreview('${song.previewUrl}')">▶️ Tocar</button>
+          `;
+          resultsDiv.appendChild(card);
+        });
+      } catch (err) {
+        console.error(err);
+        resultsDiv.innerHTML = "<p>Erro ao buscar músicas 😢</p>";
+      }
+    }
+
+    function playPreview(url) {
+      audioPlayer.src = url;
+      audioPlayer.play();
+    }
+
+    searchBtn.addEventListener("click", searchMusic);
+    searchInput.addEventListener("keypress", e => {
+      if (e.key === "Enter") searchMusic();
+    });
+  </script>
+
+</body>
+</html>

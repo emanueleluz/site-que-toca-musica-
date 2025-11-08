@@ -1,0 +1,80 @@
+body {
+    margin: 0;
+    font-family: 'Segoe UI', sans-serif;
+    background-color: #111;
+    color: white;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  
+  header {
+    background-color: #1DB954;
+    width: 100%;
+    padding: 20px 0;
+    text-align: center;
+  }
+  
+  #logo {
+    width: 60px;
+    height: 60px;
+    margin-bottom: 10px;
+  }
+  
+  header h1 {
+    margin: 0 0 10px 0;
+    font-size: 2em;
+  }
+  
+  #searchInput {
+    padding: 10px;
+    width: 80%;
+    max-width: 400px;
+    border: none;
+    border-radius: 5px;
+    margin-top: 10px;
+  }
+  
+  #playlistContainer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    padding: 20px;
+    max-width: 1200px;
+    width: 100%;
+  }
+  
+  .card {
+    background-color: #222;
+    border-radius: 10px;
+    margin: 15px;
+    width: 200px;
+    padding: 10px;
+    text-align: center;
+    transition: transform 0.3s ease;
+    cursor: pointer;
+  }
+  
+  .card:hover {
+    transform: scale(1.05);
+    background-color: #333;
+  }
+  
+  .card img {
+    width: 100%;
+    border-radius: 5px;
+  }
+  
+  .card p {
+    margin: 8px 0;
+    color: #1db954;
+    cursor: pointer;
+  }
+  
+  audio {
+    width: 100%;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+  }
+  
